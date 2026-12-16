@@ -34,9 +34,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -137,9 +141,11 @@ fun SliderRow(
                 thumb = {
                     Box(
                         modifier = Modifier
-                            .size(SliderThumbSize)
-                            .shadow(Space.xs, CircleShape)
-                            .background(Color.White, CircleShape),
+                            .size(SliderThumbSize - Space.xs)
+                            .rotate(45f)
+                            .clip(HudSquareShape)
+                            .background(Brush.linearGradient(listOf(palette.accent, palette.accentAlt)))
+                            .border(2.dp, Color.White.copy(alpha = 0.92f), HudSquareShape),
                     )
                 },
                 track = { state ->
@@ -180,9 +186,10 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(HudChipShape)
             .background(palette.raised)
-            .padding(2.dp),
+            .border(1.dp, palette.separator.copy(alpha = 0.8f), HudChipShape)
+            .padding(3.dp),
     ) {
         options.forEachIndexed { index, label ->
             val isSelected = index == selected
@@ -190,16 +197,19 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = Space.xl + Space.xs)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (isSelected) palette.accent else Color.Transparent)
+                    .clip(HudSquareShape)
+                    .background(
+                        if (isSelected) Brush.linearGradient(listOf(palette.accent, palette.accentAlt))
+                        else SolidColor(Color.Transparent)
+                    )
                     .clickable(role = Role.RadioButton) { onSelect(index) }
                     .semantics { this.selected = isSelected },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = label,
+                    text = label.uppercase(),
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isSelected) palette.onAccent else palette.text,
+                    color = if (isSelected) palette.onAccent else palette.textDim,
                     modifier = Modifier.padding(horizontal = Space.s),
                 )
             }
@@ -241,7 +251,7 @@ fun SwatchRow(title: String, swatches: List<Swatch>, selected: Int, onSelect: (I
                         .background(swatch.color)
                         // A thin outline keeps a color close to the card's own (white on white) in view.
                         .border(
-                            if (isSelected) BorderStroke(3.dp, palette.text) else BorderStroke(Space.hairline, palette.separator),
+                            if (isSelected) BorderStroke(3.dp, palette.accentAlt) else BorderStroke(Space.hairline, palette.separator),
                             CircleShape,
                         )
                         .clickable(role = Role.RadioButton) { onSelect(index) }
@@ -278,11 +288,21 @@ fun PillButton(
     enabled: Boolean = true,
     loading: Boolean = false,
 ) {
+    val palette = AppTheme.palette
+    val shape = HudChipShape
+    val brush = Brush.linearGradient(
+        listOf(
+            if (enabled) container else container.copy(alpha = 0.35f),
+            if (enabled) palette.accentAlt else palette.accentAlt.copy(alpha = 0.25f),
+        )
+    )
     Box(
         modifier = modifier
             .heightIn(min = Space.xxl)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(if (enabled) container else container.copy(alpha = 0.4f))
+            .shadow(if (enabled) Space.m else 0.dp, shape, clip = false, ambientColor = palette.accent, spotColor = palette.accentAlt)
+            .clip(shape)
+            .background(brush)
+            .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
             .clickable(enabled = enabled && !loading, role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.xl),
         contentAlignment = Alignment.Center,
@@ -290,7 +310,7 @@ fun PillButton(
         if (loading) {
             CircularProgressIndicator(color = content, strokeWidth = 2.dp, modifier = Modifier.size(Space.l))
         } else {
-            Text(text = text, style = MaterialTheme.typography.labelLarge, color = content)
+            Text(text = text.uppercase(), style = MaterialTheme.typography.labelLarge, color = content)
         }
     }
 }
@@ -300,15 +320,10 @@ fun PillButton(
 fun SmallPill(text: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false) {
     val palette = AppTheme.palette
     val tint = if (destructive) palette.danger else palette.accent
-    Box(
-        modifier = Modifier
-            .height(Space.xl)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(tint.copy(alpha = if (palette.isDark) 0.22f else 0.14f))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = Space.l),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = text, style = MaterialTheme.typography.titleSmall, color = tint)
-    }
+    HudTag(
+        text = text.uppercase(),
+        tint = tint,
+        modifier = Modifier.alpha(if (enabled) 1f else 0.4f),
+        onClick = if (enabled) onClick else null,
+    )
 }

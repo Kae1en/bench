@@ -1,6 +1,7 @@
 package com.kae1en.bench.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +26,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material3.Icon
@@ -67,9 +67,9 @@ private val ShortWindowHeight = 480.dp
 val LocalTightRows = compositionLocalOf { false }
 
 /** The height of the bar a screen's title sits in, under the status bar. */
-private val TopBarHeight = Space.xxl
+private val TopBarHeight = Space.xxl + Space.m
 
-/** The size of a round button in the bar: big enough for a thumb. */
+/** The size of a cut corner button in the bar: big enough for a thumb. */
 private val TopButtonSize = Space.xxl - Space.s
 
 /** The room the system bars and a camera cutout take, plus the screen's own margin. */
@@ -86,16 +86,12 @@ fun screenPadding(): PaddingValues {
 }
 
 /**
- * A full screen in the app's style: a bar at the top with a back arrow when there is a screen to go
- * back to, the title in the middle and actions at the end, and the content scrolling under it. A
- * hairline appears under the bar once the content has moved beneath it.
+ * A full screen in the app's style: the midnight HUD room, a bar at the top with a cut corner back
+ * button, the title in Chakra Petch between two small diamonds and actions at the end, and the
+ * content scrolling under it on a lit panel.
  *
  * The content is laid out in columns at least [columnWidth] wide, as many as fit, up to [maxWidth]
- * across. A phone held upright gets one column and the same phone held sideways gets two. The caller can hold
- * the [gridState] to keep the scroll position when the screen is left and opened again.
- *
- * In a window too short for roomy rows (a phone held sideways) the rows sit closer together and the bar
- * slides away while the content scrolls forward, which gives the content back about a sixth of its height.
+ * across. A phone held upright gets one column and the same phone held sideways gets two.
  */
 @Composable
 fun ScreenScaffold(
@@ -115,47 +111,46 @@ fun ScreenScaffold(
     // One for each kind of window, so a bar half hidden in a short window is not brought along to a tall one and back.
     val slide = remember(tight) { TopBarSlide(canHide = { gridState.canScrollForward }) }
 
-    val palette = AppTheme.palette
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(palette.background, palette.backgroundAlt)))
-            .then(if (tight) Modifier.nestedScroll(slide.connection) else Modifier),
-    ) {
-        TopBar(
-            title = title,
-            onBack = onBack,
-            maxWidth = maxWidth,
-            showDivider = scrolled,
-            slide = if (tight) slide else null,
-            actions = actions,
-        )
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            CompositionLocalProvider(LocalTightRows provides tight) {
-                LazyVerticalStaggeredGrid(
-                    state = gridState,
-                    columns = StaggeredGridCells.Adaptive(columnWidth),
-                    modifier = Modifier.fillMaxHeight().widthIn(max = maxWidth),
-                    contentPadding = PaddingValues.Absolute(
-                        left = insets.calculateLeftPadding(direction) + Space.l,
-                        top = Space.m,
-                        right = insets.calculateRightPadding(direction) + Space.l,
-                        bottom = insets.calculateBottomPadding() + Space.xl,
-                    ),
-                    verticalItemSpacing = if (tight) Space.l else Space.xl,
-                    horizontalArrangement = Arrangement.spacedBy(Space.l),
-                    content = content,
-                )
+    AuroraBackground(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (tight) Modifier.nestedScroll(slide.connection) else Modifier),
+        ) {
+            TopBar(
+                title = title,
+                onBack = onBack,
+                maxWidth = maxWidth,
+                showDivider = scrolled,
+                slide = if (tight) slide else null,
+                actions = actions,
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                CompositionLocalProvider(LocalTightRows provides tight) {
+                    LazyVerticalStaggeredGrid(
+                        state = gridState,
+                        columns = StaggeredGridCells.Adaptive(columnWidth),
+                        modifier = Modifier.fillMaxHeight().widthIn(max = maxWidth),
+                        contentPadding = PaddingValues.Absolute(
+                            left = insets.calculateLeftPadding(direction) + Space.l,
+                            top = Space.m,
+                            right = insets.calculateRightPadding(direction) + Space.l,
+                            bottom = insets.calculateBottomPadding() + Space.xl,
+                        ),
+                        verticalItemSpacing = if (tight) Space.l else Space.xl,
+                        horizontalArrangement = Arrangement.spacedBy(Space.l),
+                        content = content,
+                    )
+                }
+                NavigationBarScrim()
             }
-            NavigationBarScrim()
         }
     }
 }
 
 /**
- * The bar at the top of a screen: the back arrow at the start, the title in the middle, actions at
- * the end. It reaches under the status bar so the bar and the page behind it are one color. When a
- * [slide] is given the bar can move up out of view, but the strip under the status bar stays.
+ * The bar at the top of a screen: the cut corner back button at the start, the brand mark and the
+ * title in the middle, actions at the end, and a neon line under it once the content moves.
  */
 @Composable
 private fun TopBar(
@@ -168,7 +163,12 @@ private fun TopBar(
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
-    Column(modifier = Modifier.fillMaxWidth().background(AppTheme.palette.background)) {
+    val palette = AppTheme.palette
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(palette.background.copy(alpha = 0.94f), palette.background.copy(alpha = 0.55f)))),
+    ) {
         Spacer(modifier = Modifier.height(insets.calculateTopPadding()))
         Column(modifier = if (slide != null) slide.slide(Modifier) else Modifier) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -185,19 +185,24 @@ private fun TopBar(
                     if (onBack != null) {
                         Box(modifier = Modifier.align(Alignment.CenterStart)) { BackButton(onBack) }
                     }
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = AppTheme.palette.text,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        // Room for a button on each side keeps the title in the middle and clear of them.
+                    Row(
                         modifier = Modifier
                             .align(Alignment.Center)
                             .padding(horizontal = TopButtonSize + Space.xs)
                             .semantics { heading() },
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BrandMark(tint = palette.accent)
+                        Spacer(Modifier.size(Space.m))
+                        Text(
+                            text = title.uppercase(),
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = palette.text,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Row(
                         modifier = Modifier.align(Alignment.CenterEnd),
                         verticalAlignment = Alignment.CenterVertically,
@@ -206,7 +211,7 @@ private fun TopBar(
                 }
             }
             if (showDivider) {
-                Hairline()
+                NeonDivider(modifier = Modifier.padding(horizontal = Space.l))
             } else {
                 Box(modifier = Modifier.height(Space.hairline))
             }
@@ -228,14 +233,22 @@ private fun BoxScope.NavigationBarScrim() {
     )
 }
 
+/** A glass tile behind a bar button: a cut corner, a lit edge and the surface showing through. */
+@Composable
+private fun barButtonModifier(): Modifier {
+    val palette = AppTheme.palette
+    return Modifier
+        .size(TopButtonSize)
+        .clip(HudChipShape)
+        .background(palette.surfaceHigh.copy(alpha = 0.85f))
+        .border(1.dp, palette.separator.copy(alpha = 0.8f), HudChipShape)
+}
+
 /** The arrow at the start of a screen's top bar. */
 @Composable
 fun BackButton(onBack: () -> Unit) {
     Box(
-        modifier = Modifier
-            .size(TopButtonSize)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onBack),
+        modifier = barButtonModifier().clickable(role = Role.Button, onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -247,14 +260,11 @@ fun BackButton(onBack: () -> Unit) {
     }
 }
 
-/** A round icon button for an action at the end of the top bar. */
+/** A cut corner icon button for an action at the end of the top bar. */
 @Composable
 fun TopAction(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
-        modifier = Modifier
-            .size(TopButtonSize)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+        modifier = barButtonModifier().clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         content()

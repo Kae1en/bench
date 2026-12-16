@@ -38,7 +38,7 @@ constexpr float kHaloAlpha = 0.22f;
 
 // How a card and what goes with it are laid out, in font heights.
 constexpr float kCardPaddingEm = 0.8f;
-constexpr float kCardRoundingEm = 0.9f;
+constexpr float kCardRoundingEm = 0.65f;
 constexpr float kDividerRiseEm = 0.1f;   ///< How far under the row above the line is drawn.
 constexpr float kDividerRoomEm = 0.2f;   ///< The room the line takes between two rows, besides the usual space.
 constexpr float kFootnoteScale = 0.86f;
@@ -92,8 +92,8 @@ ImVec2 reserveNameLine(float width) {
 }
 
 /**
- * The strip a finger drags: draws the track and the thumb at `ratio` (0 to 1) and, while a finger is down on it,
- * moves `ratio` to the finger. Returns true when the finger moved it.
+ * The strip a finger drags: draws the track and a neon diamond thumb at `ratio` (0 to 1) and, while a finger is
+ * down on it, moves `ratio` to the finger. Returns true when the finger moved it.
  */
 bool dragStrip(float width, float* ratio) {
     const float font = ImGui::GetFontSize();
@@ -117,16 +117,23 @@ bool dragStrip(float width, float* ratio) {
     const float middle = origin.y + 0.5f * size.y;
     const float halfTrack = 0.5f * kTrackEm * font;
     const float thumbX = travelStart + *ratio * travel;
+    const ImU32 accent = ImGui::GetColorU32(ImGuiCol_SliderGrab);
     list->AddRectFilled(ImVec2(origin.x, middle - halfTrack), ImVec2(origin.x + size.x, middle + halfTrack),
                         ImGui::GetColorU32(ImGuiCol_FrameBgHovered), halfTrack);
-    list->AddRectFilled(ImVec2(origin.x, middle - halfTrack), ImVec2(thumbX, middle + halfTrack), ImGui::GetColorU32(ImGuiCol_SliderGrab),
-                        halfTrack);
-    const ImVec2 thumb(thumbX, middle);
+    list->AddRectFilled(ImVec2(origin.x, middle - halfTrack), ImVec2(thumbX, middle + halfTrack), accent, halfTrack);
+
+    // The thumb is a neon diamond with a white edge, matching the sliders on the app's own screens.
+    auto diamond = [&](float cx, float cy, float r, ImU32 colour) {
+        const ImVec2 points[4] = {ImVec2(cx, cy - r), ImVec2(cx + r, cy), ImVec2(cx, cy + r), ImVec2(cx - r, cy)};
+        list->AddConvexPolyFilled(points, 4, colour);
+    };
     if (held) {
-        list->AddCircleFilled(thumb, kHaloScale * radius, ImGui::GetColorU32(ImGuiCol_SliderGrab, kHaloAlpha));
+        diamond(thumbX, middle, kHaloScale * radius, ImGui::GetColorU32(ImGuiCol_SliderGrab, kHaloAlpha));
     }
-    list->AddCircleFilled(ImVec2(thumb.x, thumb.y + 0.08f * radius), radius + 1.0f, IM_COL32(0, 0, 0, 70));   // a soft shadow
-    list->AddCircleFilled(thumb, radius, ImGui::GetColorU32(ImGuiCol_Text));
+    diamond(thumbX, middle, radius, accent);
+    const ImVec2 thumbEdge[4] = {ImVec2(thumbX, middle - radius), ImVec2(thumbX + radius, middle),
+                                 ImVec2(thumbX, middle + radius), ImVec2(thumbX - radius, middle)};
+    list->AddPolyline(thumbEdge, 4, IM_COL32(255, 255, 255, 235), ImDrawFlags_Closed, 1.5f);
     return moved;
 }
 
@@ -134,39 +141,55 @@ bool dragStrip(float width, float* ratio) {
 
 bool PillButton(const char* label, const ImVec2& size, PillStyle style) {
     const ImGuiStyle& theme = ImGui::GetStyle();
+    const ImVec2 origin = ImGui::GetCursorScreenPos();
+    ImGui::PushID(label);
+    const bool tapped = ImGui::InvisibleButton("##pill", size);
+    ImGui::PopID();
+    const bool held = ImGui::IsItemActive();
+    const bool hovered = ImGui::IsItemHovered();
+
+    const ImVec4 accent = theme.Colors[ImGuiCol_SliderGrab];   // the accent colour
     ImVec4 fill;
-    ImVec4 fillPressed;
+    ImVec4 edge;
     ImVec4 text;
     if (style == PillStyle::kPrimary) {
-        fill = theme.Colors[ImGuiCol_SliderGrab];   // the accent colour
-        fillPressed = scaled(fill, 0.8f);
-        text = theme.Colors[ImGuiCol_WindowBg];     // the dark of the window reads on the accent
+        fill = held ? scaled(accent, 0.82f) : hovered ? theme.Colors[ImGuiCol_ButtonHovered] : accent;
+        edge = ImVec4(1.0f, 1.0f, 1.0f, 0.30f);
+        text = theme.Colors[ImGuiCol_WindowBg];   // the dark of the window reads on the accent
         text.w = 1.0f;
     } else if (style == PillStyle::kTinted) {
-        text = theme.Colors[ImGuiCol_SliderGrab];
-        fill = ImVec4(text.x, text.y, text.z, kTintedFillAlpha);
-        fillPressed = ImVec4(text.x, text.y, text.z, kTintedFillPressedAlpha);
+        fill = ImVec4(accent.x, accent.y, accent.z, held ? kTintedFillPressedAlpha : kTintedFillAlpha);
+        edge = ImVec4(accent.x, accent.y, accent.z, 0.60f);
+        text = accent;
     } else {
-        fill = ImVec4(kDangerColour.x, kDangerColour.y, kDangerColour.z, kDangerFillAlpha);
-        fillPressed = ImVec4(kDangerColour.x, kDangerColour.y, kDangerColour.z, kDangerFillPressedAlpha);
+        fill = ImVec4(kDangerColour.x, kDangerColour.y, kDangerColour.z, held ? kDangerFillPressedAlpha : kDangerFillAlpha);
+        edge = ImVec4(kDangerColour.x, kDangerColour.y, kDangerColour.z, 0.60f);
         text = kDangerColour;
     }
 
     // A label that is too long for the button is drawn smaller rather than cut off.
-    const float room = size.x - 2.0f * kPillPaddingEm * ImGui::GetFontSize();
+    const float baseSize = theme.FontSizeBase;
+    const float room = size.x - 2.0f * kPillPaddingEm * baseSize;
     const float labelWidth = ImGui::CalcTextSize(label).x;
     const float scale = labelWidth > room && labelWidth > 0.0f ? std::max(kLeastLabelScale, room / labelWidth) : 1.0f;
 
-    ImGui::PushStyleColor(ImGuiCol_Button, fill);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, fill);   // a finger has no hover: the press is what shows
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, fillPressed);
-    ImGui::PushStyleColor(ImGuiCol_Text, text);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.5f * size.y);
-    ImGui::PushFont(nullptr, theme.FontSizeBase * scale);
-    const bool tapped = ImGui::Button(label, size);
-    ImGui::PopFont();
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor(4);
+    // Cut corners at the top-left and the bottom-right, the shape the app's panels and buttons share.
+    const float cut = std::min(size.y * 0.38f, size.x * 0.20f);
+    const ImVec2 points[6] = {
+        ImVec2(origin.x + cut, origin.y), ImVec2(origin.x + size.x, origin.y),
+        ImVec2(origin.x + size.x, origin.y + size.y - cut), ImVec2(origin.x + size.x - cut, origin.y + size.y),
+        ImVec2(origin.x, origin.y + size.y), ImVec2(origin.x, origin.y + cut),
+    };
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    list->AddConvexPolyFilled(points, 6, ImGui::GetColorU32(fill));
+    list->AddPolyline(points, 6, ImGui::GetColorU32(edge), ImDrawFlags_Closed, 1.0f);
+
+    ImFont* font = ImGui::GetFont();
+    const float fontSize = baseSize * scale;
+    const ImVec2 labelSize = font->CalcTextSizeA(fontSize, size.x, 0.0f, label, nullptr, nullptr);
+    const ImVec2 at(std::nearbyint(origin.x + 0.5f * (size.x - labelSize.x)),
+                    std::nearbyint(origin.y + 0.5f * (size.y - labelSize.y)));
+    list->AddText(font, fontSize, at, ImGui::GetColorU32(text), label);
     return tapped;
 }
 
@@ -248,8 +271,13 @@ void EndCard() {
 
     ImDrawList* list = ImGui::GetWindowDrawList();
     g_card.splitter.SetCurrentChannel(list, 0);
-    list->AddRectFilled(g_card.topLeft, ImVec2(g_card.topLeft.x + g_card.width, bottom), ImGui::GetColorU32(ImGuiCol_PopupBg),
-                        kCardRoundingEm * ImGui::GetFontSize());
+    const float rounding = kCardRoundingEm * ImGui::GetFontSize();
+    const ImVec2 bottomRight(g_card.topLeft.x + g_card.width, bottom);
+    list->AddRectFilled(g_card.topLeft, bottomRight, ImGui::GetColorU32(ImGuiCol_PopupBg), rounding);
+    list->AddRect(g_card.topLeft, bottomRight, ImGui::GetColorU32(ImGuiCol_Border), rounding, 0, 1.0f);
+    const float bar = std::max(2.0f, 0.05f * ImGui::GetFontSize());
+    list->AddRectFilled(ImVec2(g_card.topLeft.x, g_card.topLeft.y + rounding),
+                        ImVec2(g_card.topLeft.x + bar, bottom - rounding), ImGui::GetColorU32(ImGuiCol_SliderGrab));
     g_card.splitter.Merge(list);
     g_card.open = false;
 

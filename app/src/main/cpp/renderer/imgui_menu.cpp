@@ -179,21 +179,22 @@ ImVec4 rgb(uint32_t value, float alpha = 1.0f) {
                   static_cast<float>(value & 0xFF) / 255.0f, alpha);
 }
 
-/// The menu's look: one dark surface, one blue accent, soft corners, and controls sized for a finger.
+/// The menu's look: a midnight bench, cyan and magenta neon accents, cut corners, and controls sized for a finger.
 void applyTheme() {
     ImGuiStyle& style = ImGui::GetStyle();
     style = ImGuiStyle();
     ImGui::StyleColorsDark(&style);
 
-    const ImVec4 background = rgb(0x0F1218, 0.98f);
-    const ImVec4 surface = rgb(0x171C24);
-    const ImVec4 raised = rgb(0x222935);
-    const ImVec4 raisedHover = rgb(0x2B3444);
-    const ImVec4 accent = rgb(0x6EA8FF);
-    const ImVec4 accentSoft = rgb(0x6EA8FF, 0.28f);
-    const ImVec4 text = rgb(0xE6EAF0);
-    const ImVec4 textDim = rgb(0x8B95A5);
-    const ImVec4 hairline = rgb(0xFFFFFF, 0.08f);
+    const ImVec4 background = rgb(0x060913, 0.97f);
+    const ImVec4 surface = rgb(0x121C33);
+    const ImVec4 raised = rgb(0x1A2742);
+    const ImVec4 raisedHover = rgb(0x24345A);
+    const ImVec4 accent = rgb(0x19C8FF);
+    const ImVec4 accentAlt = rgb(0xFF3D8B);
+    const ImVec4 accentSoft = rgb(0x19C8FF, 0.30f);
+    const ImVec4 text = rgb(0xF2F7FF);
+    const ImVec4 textDim = rgb(0x8DA2C6);
+    const ImVec4 hairline = rgb(0x253556, 0.95f);
     const ImVec4 clear = rgb(0x000000, 0.0f);
 
     ImVec4* colors = style.Colors;
@@ -210,39 +211,39 @@ void applyTheme() {
     colors[ImGuiCol_TitleBgActive] = background;
     colors[ImGuiCol_TitleBgCollapsed] = background;
     colors[ImGuiCol_ScrollbarBg] = clear;
-    colors[ImGuiCol_ScrollbarGrab] = raisedHover;
+    colors[ImGuiCol_ScrollbarGrab] = rgb(0x19C8FF, 0.45f);
     colors[ImGuiCol_ScrollbarGrabHovered] = accentSoft;
     colors[ImGuiCol_ScrollbarGrabActive] = accent;
     colors[ImGuiCol_CheckMark] = accent;
     colors[ImGuiCol_SliderGrab] = accent;
-    colors[ImGuiCol_SliderGrabActive] = rgb(0x9DC2FF);
-    colors[ImGuiCol_Button] = raised;
-    colors[ImGuiCol_ButtonHovered] = raisedHover;
-    colors[ImGuiCol_ButtonActive] = accentSoft;
+    colors[ImGuiCol_SliderGrabActive] = accentAlt;
+    colors[ImGuiCol_Button] = accent;
+    colors[ImGuiCol_ButtonHovered] = rgb(0x4FD6FF);
+    colors[ImGuiCol_ButtonActive] = rgb(0x0FA6DB);
     colors[ImGuiCol_Header] = raised;
     colors[ImGuiCol_HeaderHovered] = raisedHover;
     colors[ImGuiCol_HeaderActive] = accentSoft;
     colors[ImGuiCol_Separator] = hairline;
     colors[ImGuiCol_Tab] = clear;
-    colors[ImGuiCol_TabHovered] = raisedHover;
-    colors[ImGuiCol_TabSelected] = raised;
+    colors[ImGuiCol_TabHovered] = rgb(0x19C8FF, 0.14f);
+    colors[ImGuiCol_TabSelected] = surface;
     colors[ImGuiCol_TabSelectedOverline] = accent;
     colors[ImGuiCol_TabDimmed] = clear;
-    colors[ImGuiCol_TabDimmedSelected] = raised;
-    colors[ImGuiCol_TabDimmedSelectedOverline] = accent;
+    colors[ImGuiCol_TabDimmedSelected] = surface;
+    colors[ImGuiCol_TabDimmedSelectedOverline] = accentAlt;
     colors[ImGuiCol_ResizeGrip] = clear;
     colors[ImGuiCol_ResizeGripHovered] = accentSoft;
     colors[ImGuiCol_ResizeGripActive] = accent;
 
-    style.WindowRounding = dp(14.0f);
-    style.ChildRounding = dp(10.0f);
-    style.PopupRounding = dp(12.0f);
-    style.FrameRounding = dp(10.0f);
-    style.GrabRounding = dp(10.0f);
-    style.ScrollbarRounding = dp(10.0f);
-    style.TabRounding = dp(10.0f);
-    style.WindowPadding = ImVec2(dp(16.0f), dp(14.0f));
-    style.FramePadding = ImVec2(dp(12.0f), dp(9.0f));
+    style.WindowRounding = dp(8.0f);
+    style.ChildRounding = dp(6.0f);
+    style.PopupRounding = dp(8.0f);
+    style.FrameRounding = dp(5.0f);
+    style.GrabRounding = dp(3.0f);
+    style.ScrollbarRounding = dp(6.0f);
+    style.TabRounding = dp(4.0f);
+    style.WindowPadding = ImVec2(dp(14.0f), dp(12.0f));
+    style.FramePadding = ImVec2(dp(10.0f), dp(8.0f));
     style.ItemSpacing = ImVec2(dp(12.0f), dp(10.0f));
     style.ItemInnerSpacing = ImVec2(dp(8.0f), dp(6.0f));
     style.IndentSpacing = dp(16.0f);

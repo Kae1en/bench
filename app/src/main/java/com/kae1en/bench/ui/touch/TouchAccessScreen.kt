@@ -5,7 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,9 +18,11 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kae1en.bench.R
 import com.kae1en.bench.RootShell
@@ -27,6 +33,9 @@ import com.kae1en.bench.ui.SettingsView
 import com.kae1en.bench.ui.TouchAccess
 import com.kae1en.bench.ui.components.Chevron
 import com.kae1en.bench.ui.components.Group
+import com.kae1en.bench.ui.components.HudPanel
+import com.kae1en.bench.ui.components.HudSectionLabel
+import com.kae1en.bench.ui.components.HudTag
 import com.kae1en.bench.ui.components.ListRow
 import com.kae1en.bench.ui.components.PillButton
 import com.kae1en.bench.ui.components.RowValue
@@ -58,9 +67,38 @@ fun TouchAccessScreen(
     onBack: () -> Unit,
 ) {
     ScreenScaffold(title = stringResource(R.string.row_touch_access), onBack = onBack, columnWidth = 340.dp, maxWidth = 1200.dp) {
+        item { TouchHero(settings, access) }
         item { RouteGroup(settings, actions) }
         item { TestGroup(test, settings.int("touchBackend", 0), assistRunning, actions) }
         item { PhoneGroup(access, actions) }
+    }
+}
+
+/** The touch link banner: which route is set and whether the phone can reach the touchscreen yet. */
+@Composable
+private fun TouchHero(settings: SettingsView, access: TouchAccess) {
+    val palette = AppTheme.palette
+    val route = when (settings.int("touchBackend", 0)) {
+        1 -> stringResource(R.string.touch_shizuku)
+        2 -> stringResource(R.string.touch_root)
+        else -> stringResource(R.string.s_automatic)
+    }
+    val online = access.shizuku == ShizukuStatus.READY || access.root == RootShell.Status.ALLOWED
+    HudPanel(contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.m)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                HudSectionLabel(text = "TOUCH LINK")
+                Spacer(Modifier.height(Space.s))
+                Text(
+                    text = route,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = palette.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            HudTag(text = if (online) "ONLINE" else "STANDBY", tint = if (online) palette.success else palette.warning)
+        }
     }
 }
 

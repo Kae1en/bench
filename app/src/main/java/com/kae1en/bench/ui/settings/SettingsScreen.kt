@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import com.kae1en.bench.ui.home.updateProblemText
 import com.kae1en.bench.ui.components.Chevron
 import com.kae1en.bench.ui.components.Group
 import com.kae1en.bench.ui.components.GroupScope
+import com.kae1en.bench.ui.components.HudDialogShell
 import com.kae1en.bench.ui.components.ListRow
 import com.kae1en.bench.ui.components.RowValue
 import com.kae1en.bench.ui.components.ScreenScaffold
@@ -140,10 +140,9 @@ fun SettingsScreen(
     }
 
     if (confirmReset) {
-        AlertDialog(
+        HudDialogShell(
             onDismissRequest = { confirmReset = false },
-            title = { Text(stringResource(R.string.s_reset_title)) },
-            text = { Text(stringResource(R.string.s_reset_message)) },
+            title = stringResource(R.string.s_reset_title),
             confirmButton = {
                 TextButton(onClick = {
                     actions.reset()
@@ -155,9 +154,7 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.dialog_cancel)) }
             },
-            containerColor = AppTheme.palette.surface,
-            shape = MaterialTheme.shapes.medium,
-        )
+        ) { Text(stringResource(R.string.s_reset_message)) }
     }
     if (showNotices) {
         NoticesDialog(onDismiss = { showNotices = false })
@@ -575,25 +572,22 @@ private fun updateText(status: UpdateStatus): String = when (status) {
 /** The third-party parts the app is built from, with their licenses. */
 @Composable
 private fun NoticesDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    HudDialogShell(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.about_notices)) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                Notices.forEach { (name, license) ->
-                    Column {
-                        Text(text = name, style = MaterialTheme.typography.titleSmall, color = AppTheme.palette.text)
-                        Text(text = license, style = MaterialTheme.typography.bodySmall, color = AppTheme.palette.textDim)
-                    }
+        title = stringResource(R.string.about_notices),
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close), color = AppTheme.palette.accent) }
+        },
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Notices.forEach { (name, license) ->
+                Column {
+                    Text(text = name, style = MaterialTheme.typography.titleSmall, color = AppTheme.palette.text)
+                    Text(text = license, style = MaterialTheme.typography.bodySmall, color = AppTheme.palette.textDim)
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close)) }
-        },
-        containerColor = AppTheme.palette.surface,
-        shape = MaterialTheme.shapes.medium,
-    )
+        }
+    }
 }
 
 /** Adds a switch row for a true or false setting. */

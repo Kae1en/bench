@@ -1,23 +1,17 @@
 package com.kae1en.bench.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -26,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -57,8 +50,8 @@ class GroupScope {
 }
 
 /**
- * A rounded card of rows with an optional small title above it and a footnote below it, the shape
- * settings take on iOS. Rows are separated by a hairline that starts where the text starts.
+ * A cut corner module: an optional HUD label above it, a lit panel of rows, a neon hairline between
+ * the rows and an optional footnote under it.
  */
 @Composable
 fun Group(
@@ -70,25 +63,16 @@ fun Group(
     val rows = GroupScope().apply(content).rows
     Column(modifier = modifier.fillMaxWidth()) {
         if (title != null) {
-            Text(
+            HudSectionLabel(
                 text = title,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.palette.textDim,
-                modifier = Modifier.padding(start = Space.l, bottom = Space.s),
+                modifier = Modifier.padding(start = Space.xs, end = Space.xs, bottom = Space.s),
             )
         }
-        val shape = MaterialTheme.shapes.medium
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(AppTheme.palette.surface)
-                .border(BorderStroke(1.dp, AppTheme.palette.separator.copy(alpha = 0.7f)), shape),
-        ) {
+        HudPanel {
             rows.forEachIndexed { index, row ->
                 row()
                 if (index < rows.lastIndex) {
-                    Hairline(modifier = Modifier.padding(start = Space.l))
+                    NeonDivider(modifier = Modifier.padding(start = Space.l + Space.xl + Space.m, end = Space.l))
                 }
             }
         }
@@ -97,7 +81,7 @@ fun Group(
                 text = footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.palette.textDim,
-                modifier = Modifier.padding(start = Space.l, end = Space.l, top = Space.s),
+                modifier = Modifier.padding(start = Space.xs, end = Space.xs, top = Space.s),
             )
         }
     }
@@ -106,16 +90,11 @@ fun Group(
 /** A one pixel line in the separator color. */
 @Composable
 fun Hairline(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(Space.hairline)
-            .background(AppTheme.palette.separator),
-    )
+    NeonDivider(modifier = modifier)
 }
 
 /**
- * One row: an optional leading badge, a title with an optional line under it, and something at the
+ * One row: an optional leading tile, a title with an optional line under it, and something at the
  * end (a value, a switch, a chevron). It is tappable when `onClick` is given.
  */
 @Composable
@@ -185,8 +164,8 @@ fun RowValue(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.bodyMedium,
-        color = AppTheme.palette.textDim,
+        style = MaterialTheme.typography.titleSmall,
+        color = AppTheme.palette.accent,
         textAlign = TextAlign.End,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
@@ -199,21 +178,13 @@ fun Chevron() {
     Icon(
         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
         contentDescription = null,
-        tint = AppTheme.palette.textDim,
+        tint = AppTheme.palette.accent.copy(alpha = 0.75f),
         modifier = Modifier.size(Space.l),
     )
 }
 
-/** A colored rounded square with an icon in it, the way Settings marks its rows. */
+/** A lit cut corner tile with an icon in it, the way every module marks its rows. */
 @Composable
 fun IconBadge(icon: ImageVector, tint: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(Space.xl - Space.xs)
-            .clip(RoundedCornerShape(8.dp))
-            .background(tint),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(Space.l - Space.xs))
-    }
+    GlowTile(icon = icon, tint = tint, modifier = modifier)
 }

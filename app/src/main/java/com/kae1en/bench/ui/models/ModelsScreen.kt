@@ -2,11 +2,13 @@ package com.kae1en.bench.ui.models
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,7 +20,6 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FileOpen
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,6 +53,11 @@ import com.kae1en.bench.ui.ModelsState
 import com.kae1en.bench.ui.StoreState
 import com.kae1en.bench.ui.Transfer
 import com.kae1en.bench.ui.components.Group
+import com.kae1en.bench.ui.components.HudDialogShell
+import com.kae1en.bench.ui.components.HudChipShape
+import com.kae1en.bench.ui.components.HudPanel
+import com.kae1en.bench.ui.components.HudSectionLabel
+import com.kae1en.bench.ui.components.HudTag
 import com.kae1en.bench.ui.components.IconBadge
 import com.kae1en.bench.ui.components.ListRow
 import com.kae1en.bench.ui.components.PillButton
@@ -113,6 +120,7 @@ fun ModelsScreen(
         } else if (guided) {
             ready(onDone = onBack)
         }
+        item { ArsenalHeader(state) }
         item {
             Segmented(
                 options = listOf(stringResource(R.string.models_installed), stringResource(R.string.models_store)),
@@ -128,10 +136,9 @@ fun ModelsScreen(
     }
 
     deleting?.let { model ->
-        AlertDialog(
+        HudDialogShell(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.models_delete_title)) },
-            text = { Text(stringResource(R.string.models_delete_message, model.title)) },
+            title = stringResource(R.string.models_delete_title),
             confirmButton = {
                 TextButton(onClick = {
                     onDelete(model.id)
@@ -143,9 +150,37 @@ fun ModelsScreen(
             dismissButton = {
                 TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.dialog_cancel)) }
             },
-            containerColor = AppTheme.palette.surface,
-            shape = MaterialTheme.shapes.medium,
-        )
+        ) { Text(stringResource(R.string.models_delete_message, model.title)) }
+    }
+}
+
+/** The loadout line: how many models are on the phone and which one is live. */
+@Composable
+private fun ArsenalHeader(state: ModelsState) {
+    val palette = AppTheme.palette
+    val active = state.installed.firstOrNull { it.id == state.activeId }?.title
+    HudPanel(contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.m)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                HudSectionLabel(text = "ARSENAL")
+                Spacer(Modifier.height(Space.s))
+                Text(
+                    text = active ?: stringResource(R.string.model_none),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = palette.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = state.installed.size.toString().padStart(2, '0'),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = palette.accent,
+                )
+                HudTag(text = "INSTALLED", tint = palette.textDim)
+            }
+        }
     }
 }
 
@@ -392,8 +427,8 @@ private fun TransferLine(transfer: Transfer) {
         LinearProgressIndicator(
             progress = { progress.fraction },
             color = AppTheme.palette.accent,
-            trackColor = AppTheme.palette.textDim.copy(alpha = 0.2f),
-            modifier = Modifier.fillMaxWidth(),
+            trackColor = AppTheme.palette.separator.copy(alpha = 0.6f),
+            modifier = Modifier.fillMaxWidth().height(Space.s - 2.dp).clip(HudChipShape),
         )
         Text(
             text = transferSummary(progress),

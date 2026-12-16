@@ -67,6 +67,7 @@ import com.kae1en.bench.update.UpdateProblem
 import com.kae1en.bench.update.UpdateState
 import com.kae1en.bench.update.UpdateStatus
 import rikka.shizuku.Shizuku
+import com.kae1en.bench.ui.components.HudDialogShell
 
 /** The screens the app moves between. */
 private enum class Screen { HOME, MODELS, SETTINGS, TOUCH }
@@ -347,42 +348,36 @@ class MainActivity : AppCompatActivity() {
     private fun Dialogs(homeShowing: Boolean) {
         val palette = AppTheme.palette
         if (showOverlayDialog) {
-            AlertDialog(
+            HudDialogShell(
                 onDismissRequest = { showOverlayDialog = false },
-                title = { Text(stringResource(R.string.overlay_title)) },
-                text = { Text(stringResource(R.string.overlay_message)) },
+                title = stringResource(R.string.overlay_title),
                 confirmButton = {
                     TextButton(onClick = {
                         showOverlayDialog = false
                         overlayPermissionLauncher.launch(
                             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
                         )
-                    }) { Text(stringResource(R.string.overlay_open_settings)) }
+                    }) { Text(stringResource(R.string.overlay_open_settings), color = palette.accent) }
                 },
                 dismissButton = {
                     TextButton(onClick = { showOverlayDialog = false }) { Text(stringResource(R.string.dialog_cancel)) }
                 },
-                containerColor = palette.surface,
-                shape = MaterialTheme.shapes.medium,
-            )
+            ) { Text(stringResource(R.string.overlay_message)) }
         }
         if (showNotice && homeShowing) {
-            AlertDialog(
+            HudDialogShell(
                 onDismissRequest = { dismissNotice() },
-                title = { Text(stringResource(R.string.notice_title)) },
-                text = { Text(stringResource(R.string.notice_message)) },
+                title = stringResource(R.string.notice_title),
                 confirmButton = {
                     TextButton(onClick = {
                         dismissNotice()
                         openUrl(Project.URL)
-                    }) { Text(stringResource(R.string.notice_open_github)) }
+                    }) { Text(stringResource(R.string.notice_open_github), color = palette.accent) }
                 },
                 dismissButton = {
                     TextButton(onClick = { dismissNotice() }) { Text(stringResource(R.string.notice_dismiss)) }
                 },
-                containerColor = palette.surface,
-                shape = MaterialTheme.shapes.medium,
-            )
+            ) { Text(stringResource(R.string.notice_message)) }
         }
     }
 
