@@ -6,8 +6,8 @@ name: Build and Release APK
 #  - Manual dispatch (useful for re-running a failed publish).
 #
 # A release is two APKs, signed with the same upload key:
-#  - Bench-v<version>.apk        the app (com.ollie.bench)
-#  - Bench-v<version>-debug.apk  a debuggable build that installs beside it (com.ollie.bench.debug)
+#  - Bench-v<version>.apk        the app (com.kae1en.bench)
+#  - Bench-v<version>-debug.apk  a debuggable build that installs beside it (com.kae1en.bench.debug)
 on:
   push:
     branches: [master]

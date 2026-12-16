@@ -10,7 +10,7 @@
 }
 
 # Keep the JNI bridge class explicitly (adjust package/class name if needed)
--keep class com.ollie.bench.** { *; }
+-keep class com.kae1en.bench.** { *; }
 
 # ---------------------------------------------------------------------------
 # Android components — must never be renamed
@@ -35,7 +35,7 @@
 # disables shrinking across every Compose artifact. With material-icons-extended
 # on the classpath that pinned thousands of unused icon accessors into the dex
 # and cost roughly 20 MB of APK. The app only references nine icons; R8 finds
-# them through the `com.ollie.bench.**` keep above and drops the rest.
+# them through the `com.kae1en.bench.**` keep above and drops the rest.
 # ---------------------------------------------------------------------------
 -dontwarn androidx.compose.**
 

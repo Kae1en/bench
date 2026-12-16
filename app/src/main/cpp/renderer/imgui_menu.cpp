@@ -1478,7 +1478,7 @@ float limitFrameRate() {
  * made once and kept; the OpenGL backend, which holds objects of one GL context, is set up again.
  */
 extern "C" JNIEXPORT void JNICALL
-Java_com_ollie_bench_OverlayNative_attach(JNIEnv* env, jclass /* clazz */, jobject assetManager, jint width, jint height,
+Java_com_kae1en_bench_OverlayNative_attach(JNIEnv* env, jclass /* clazz */, jobject assetManager, jint width, jint height,
                                        jfloat density) {
     g_windowWidth = width;
     g_windowHeight = height;
@@ -1516,7 +1516,7 @@ Java_com_ollie_bench_OverlayNative_attach(JNIEnv* env, jclass /* clazz */, jobje
 
 /// The overlay window changed size (the screen turned, or a bar came or went).
 extern "C" JNIEXPORT void JNICALL
-Java_com_ollie_bench_OverlayNative_resize(JNIEnv* /* env */, jclass /* clazz */, jint width, jint height) {
+Java_com_kae1en_bench_OverlayNative_resize(JNIEnv* /* env */, jclass /* clazz */, jint width, jint height) {
     g_windowWidth = width;
     g_windowHeight = height;
     if (!g_imguiReady.load(std::memory_order_acquire)) {
@@ -1531,7 +1531,7 @@ Java_com_ollie_bench_OverlayNative_resize(JNIEnv* /* env */, jclass /* clazz */,
 
 /// Where the overlay window's top-left corner is on the display, in pixels.
 extern "C" JNIEXPORT void JNICALL
-Java_com_ollie_bench_OverlayNative_setOrigin(JNIEnv* /* env */, jclass /* clazz */, jint x, jint y) {
+Java_com_kae1en_bench_OverlayNative_setOrigin(JNIEnv* /* env */, jclass /* clazz */, jint x, jint y) {
     g_overlayOriginX.store(x, std::memory_order_relaxed);
     g_overlayOriginY.store(y, std::memory_order_relaxed);
 }
@@ -1541,7 +1541,7 @@ Java_com_ollie_bench_OverlayNative_setOrigin(JNIEnv* /* env */, jclass /* clazz 
  * drawn is not drawn again (false): the view already shows it, and the caller must not swap buffers for it.
  */
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_ollie_bench_OverlayNative_drawFrame(JNIEnv* /* env */, jclass /* clazz */) {
+Java_com_kae1en_bench_OverlayNative_drawFrame(JNIEnv* /* env */, jclass /* clazz */) {
     if (!g_imguiReady.load(std::memory_order_acquire)) {
         std::this_thread::sleep_for(std::chrono::milliseconds(kNotReadyWaitMs));
         return JNI_FALSE;
@@ -1625,7 +1625,7 @@ Java_com_ollie_bench_OverlayNative_drawFrame(JNIEnv* /* env */, jclass /* clazz 
  * steps that feedTouchToImGui() shows it, spaced by frames.
  */
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_ollie_bench_OverlayNative_touch(JNIEnv* /* env */, jclass /* clazz */, jint action, jfloat x, jfloat y) {
+Java_com_kae1en_bench_OverlayNative_touch(JNIEnv* /* env */, jclass /* clazz */, jint action, jfloat x, jfloat y) {
     if (!g_imguiReady.load(std::memory_order_acquire)) {
         return JNI_FALSE;
     }
@@ -1663,7 +1663,7 @@ Java_com_ollie_bench_OverlayNative_touch(JNIEnv* /* env */, jclass /* clazz */, 
 
 /// Whether the overlay window should be touchable: only while the menu is open.
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_ollie_bench_OverlayNative_wantsTouches(JNIEnv* /* env */, jclass /* clazz */) {
+Java_com_kae1en_bench_OverlayNative_wantsTouches(JNIEnv* /* env */, jclass /* clazz */) {
     const bool wanted = g_menuVisible.load(std::memory_order_relaxed) || g_zoneEditing.load(std::memory_order_relaxed) ||
                         g_picking.load(std::memory_order_relaxed);
     return wanted ? JNI_TRUE : JNI_FALSE;
@@ -1671,7 +1671,7 @@ Java_com_ollie_bench_OverlayNative_wantsTouches(JNIEnv* /* env */, jclass /* cla
 
 /// Where the menu is, or would open if it opened now, in overlay window pixels: left, top, right, bottom.
 extern "C" JNIEXPORT jintArray JNICALL
-Java_com_ollie_bench_OverlayNative_menuBounds(JNIEnv* env, jclass /* clazz */) {
+Java_com_kae1en_bench_OverlayNative_menuBounds(JNIEnv* env, jclass /* clazz */) {
     const jint bounds[4] = {g_menuBounds[0].load(std::memory_order_relaxed), g_menuBounds[1].load(std::memory_order_relaxed),
                             g_menuBounds[2].load(std::memory_order_relaxed), g_menuBounds[3].load(std::memory_order_relaxed)};
     jintArray result = env->NewIntArray(4);
@@ -1683,7 +1683,7 @@ Java_com_ollie_bench_OverlayNative_menuBounds(JNIEnv* env, jclass /* clazz */) {
 
 /// Opens the menu, or closes everything that takes touches (the menu and the touch area editor).
 extern "C" JNIEXPORT void JNICALL
-Java_com_ollie_bench_OverlayNative_showMenu(JNIEnv* /* env */, jclass /* clazz */, jboolean visible) {
+Java_com_kae1en_bench_OverlayNative_showMenu(JNIEnv* /* env */, jclass /* clazz */, jboolean visible) {
     g_menuVisible.store(visible == JNI_TRUE, std::memory_order_relaxed);
     if (visible != JNI_TRUE) {
         g_zoneEditing.store(false, std::memory_order_relaxed);
@@ -1696,12 +1696,12 @@ extern "C" bool IsZoneEditorOpen() { return g_zoneEditing.load(std::memory_order
 
 /// How many frames the overlay has drawn, so Kotlin can tell a stuck renderer from a working one.
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_ollie_bench_OverlayNative_framesDrawn(JNIEnv* /* env */, jclass /* clazz */) {
+Java_com_kae1en_bench_OverlayNative_framesDrawn(JNIEnv* /* env */, jclass /* clazz */) {
     return static_cast<jlong>(g_frameCount.load(std::memory_order_relaxed));
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_ollie_bench_OverlayNative_setIconPosition(JNIEnv* /* env */, jclass /* clazz */, jfloat x, jfloat y) {
+Java_com_kae1en_bench_OverlayNative_setIconPosition(JNIEnv* /* env */, jclass /* clazz */, jfloat x, jfloat y) {
     // Kotlin gives the icon's top-left corner; the menu opens beside its centre.
     g_iconX.store(x + iconHalf(), std::memory_order_relaxed);
     g_iconY.store(y + iconHalf(), std::memory_order_relaxed);
@@ -1712,7 +1712,7 @@ Java_com_ollie_bench_OverlayNative_setIconPosition(JNIEnv* /* env */, jclass /* 
  * calling (GL) thread. The ImGui context itself stays for the next surface.
  */
 extern "C" JNIEXPORT void JNICALL
-Java_com_ollie_bench_OverlayNative_detach(JNIEnv* /* env */, jclass /* clazz */) {
+Java_com_kae1en_bench_OverlayNative_detach(JNIEnv* /* env */, jclass /* clazz */) {
     g_imguiReady.store(false, std::memory_order_release);
     g_menuVisible.store(false, std::memory_order_relaxed);
     g_zoneEditing.store(false, std::memory_order_relaxed);

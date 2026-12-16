@@ -17,7 +17,7 @@ apply from: 'static-icon.gradle'
 // Release signing.
 //
 // Android identifies an installed app by (applicationId, signing certificate).
-// If two APKs share applicationId "com.ollie.bench" but were signed with different
+// If two APKs share applicationId "com.kae1en.bench" but were signed with different
 // certificates, the installer refuses the second one with:
 //
 //     "App not installed as package conflicts with an existing package"
@@ -113,11 +113,11 @@ tasks.configureEach { task ->
 }
 
 android {
-    namespace = 'com.ollie.bench'
+    namespace = 'com.kae1en.bench'
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ollie.bench"
+        applicationId = "com.kae1en.bench"
         minSdk = 30  // Android 11+ for HardwareBuffer support
         targetSdk = 35
         versionCode = benchVersionCode

@@ -66,8 +66,8 @@ esac
 
 # The packages and versions this release is meant to have.
 VERSION_CODE=$(sed -n 's/^bench\.versionCode=//p' gradle.properties)
-expect "the package of ${APP_FILE}" "$(badge "${APP_APK}" name)" "com.ollie.bench"
-expect "the package of ${DEBUG_FILE}" "$(badge "${DEBUG_APK}" name)" "com.ollie.bench.debug"
+expect "the package of ${APP_FILE}" "$(badge "${APP_APK}" name)" "com.kae1en.bench"
+expect "the package of ${DEBUG_FILE}" "$(badge "${DEBUG_APK}" name)" "com.kae1en.bench.debug"
 expect "the version of ${APP_FILE}" "$(badge "${APP_APK}" versionName)" "${VERSION}"
 expect "the version of ${DEBUG_FILE}" "$(badge "${DEBUG_APK}" versionName)" "${VERSION}-debug"
 expect "the version code of ${APP_FILE}" "$(badge "${APP_APK}" versionCode)" "${VERSION_CODE}"

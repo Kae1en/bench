@@ -29,8 +29,8 @@ Bench is in beta, so every version looks like `0.3.5-beta.1`: `MAJOR.MINOR.PATCH
    - `KEY_PASSWORD`
 5. Runs `.github/scripts/check-apks.sh`, which stops the release unless both signatures verify, both APKs use the same key, that key is the one the previous release was signed with, each APK has the right package and version, and neither has a detection model in it. The job summary shows the signer's SHA-256.
 6. Creates the GitHub release `v<version>` on the commit it built. The notes are the changelog section followed by `.github/release-footer.md`. Two files are attached:
-   - `Bench-v<version>.apk`, the app (`com.ollie.bench`).
-   - `Bench-v<version>-debug.apk`, a debuggable build that installs beside it as `com.ollie.bench.debug`. It is much larger, because it is not shrunk.
+   - `Bench-v<version>.apk`, the app (`com.kae1en.bench`).
+   - `Bench-v<version>-debug.apk`, a debuggable build that installs beside it as `com.kae1en.bench.debug`. It is much larger, because it is not shrunk.
 
 After it publishes, look at the result as a player would: download both files, run `apksigner verify --print-certs` on them, install the app over the previous release, and open both.
 
@@ -100,9 +100,9 @@ Which copy can be replaced by which:
 | Installed | New | Result |
 |-----------|-----|--------|
 | A release from 0.3.0-beta.2 on | A later release | Installs over it and keeps the settings. |
-| `com.ollie.bench.debug` from a release | The debug file of a later release | Installs over it. |
-| `com.ollie.bench.debug` built on your computer | A debug file from a release (or another computer's build) | Package conflict: each was signed with a different key. |
-| `com.ollie.bench` | `com.ollie.bench.debug` | No conflict: they are two apps and install side by side. |
+| `com.kae1en.bench.debug` from a release | The debug file of a later release | Installs over it. |
+| `com.kae1en.bench.debug` built on your computer | A debug file from a release (or another computer's build) | Package conflict: each was signed with a different key. |
+| `com.kae1en.bench` | `com.kae1en.bench.debug` | No conflict: they are two apps and install side by side. |
 
 If an install fails with **"App not installed as package conflicts with an
 existing package"**, a build of the same package signed with a *different*
@@ -110,11 +110,11 @@ certificate is still registered on the device. Remove it for every user profile
 and retry:
 
 ```powershell
-adb uninstall com.ollie.bench
-adb shell pm uninstall --user 0 com.ollie.bench
+adb uninstall com.kae1en.bench
+adb shell pm uninstall --user 0 com.kae1en.bench
 adb shell pm list packages -u | findstr bench   REM should print nothing
 ```
 
 The last command also lists *uninstalled-but-retained* packages, which are the
-usual cause when you are sure the app is not installed. Use `com.ollie.bench.debug`
-in place of `com.ollie.bench` for the debug build.
+usual cause when you are sure the app is not installed. Use `com.kae1en.bench.debug`
+in place of `com.kae1en.bench` for the debug build.

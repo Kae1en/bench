@@ -1,7 +1,7 @@
 ### Downloads
 
 - `Bench-v{{VERSION}}.apk` is the app. Install this one.
-- `Bench-v{{VERSION}}-debug.apk` is a debuggable build for testing and bug reports. It installs beside the app as a separate app (`com.ollie.bench.debug`) and does not replace it.
+- `Bench-v{{VERSION}}-debug.apk` is a debuggable build for testing and bug reports. It installs beside the app as a separate app (`com.kae1en.bench.debug`) and does not replace it.
 
 Neither file contains a detection model. The app opens on the Models page, where you download one or import your own.
 

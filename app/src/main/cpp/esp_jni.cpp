@@ -301,7 +301,7 @@ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM* /* vm */, void* /* reserved */) {
  * @param settingsPath File the settings are read from and written to (in the app's private storage)
  */
 JNIEXPORT void JNICALL
-Java_com_ollie_bench_NativeBridge_loadSettings(JNIEnv* env, jclass /* clazz */, jstring settingsPath) {
+Java_com_kae1en_bench_NativeBridge_loadSettings(JNIEnv* env, jclass /* clazz */, jstring settingsPath) {
     // A second caller waits here until the first has finished, so it never sees half the work.
     std::call_once(g_settingsOnce, [&] {
         g_settingsPath = toStdString(env, settingsPath);
@@ -316,7 +316,7 @@ Java_com_ollie_bench_NativeBridge_loadSettings(JNIEnv* env, jclass /* clazz */, 
 
 /// All settings as `name=value` lines, for the app's screens.
 /// The session log as UTF-8 bytes. Bytes, not a string: a logged file name may not be valid modified UTF-8.
-JNIEXPORT jbyteArray JNICALL Java_com_ollie_bench_NativeBridge_sessionLog(JNIEnv* env, jclass /* clazz */) {
+JNIEXPORT jbyteArray JNICALL Java_com_kae1en_bench_NativeBridge_sessionLog(JNIEnv* env, jclass /* clazz */) {
     const std::string text = bench::sessionLog().text();
     jbyteArray bytes = env->NewByteArray(static_cast<jsize>(text.size()));
     if (bytes != nullptr) {
@@ -326,17 +326,17 @@ JNIEXPORT jbyteArray JNICALL Java_com_ollie_bench_NativeBridge_sessionLog(JNIEnv
 }
 
 /// Adds a line from the Kotlin side to the session log.
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_noteLog(JNIEnv* env, jclass /* clazz */, jstring line) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_noteLog(JNIEnv* env, jclass /* clazz */, jstring line) {
     bench::writeLog(ANDROID_LOG_INFO, false, "%s", toStdString(env, line).c_str());
 }
 
-JNIEXPORT jstring JNICALL Java_com_ollie_bench_NativeBridge_settingsSnapshot(JNIEnv* env, jclass /* clazz */) {
+JNIEXPORT jstring JNICALL Java_com_kae1en_bench_NativeBridge_settingsSnapshot(JNIEnv* env, jclass /* clazz */) {
     const std::string text = bench::SettingsStore::serialize(g_settingsStore.get());
     return env->NewStringUTF(text.c_str());
 }
 
 /// Changes one setting by name. Unknown names and unreadable numbers change nothing; values are kept in range.
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_setSetting(JNIEnv* env, jclass /* clazz */, jstring name, jstring value) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_setSetting(JNIEnv* env, jclass /* clazz */, jstring name, jstring value) {
     const std::string settingName = toStdString(env, name);
     const std::string settingValue = toStdString(env, value);
     g_settingsStore.update([settingName, settingValue](Settings& settings) {
@@ -345,19 +345,19 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_setSetting(JNIEnv* env,
 }
 
 /// Writes the settings to their file now, if anything changed. The overlay saves them while it runs; this is for edits made in the app while it does not.
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_saveSettings(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_saveSettings(JNIEnv* /* env */, jclass /* clazz */) {
     if (g_settingsReady.load(std::memory_order_acquire) && !g_settingsStore.saveIfChanged(g_settingsPath)) {
         LOGE("Failed to save the settings");
     }
 }
 
 /// Limits how many detections a second to run, for when the phone is getting hot. Zero or less lifts the limit.
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_setDetectionRateLimit(JNIEnv* /* env */, jclass /* clazz */, jfloat perSecond) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_setDetectionRateLimit(JNIEnv* /* env */, jclass /* clazz */, jfloat perSecond) {
     g_pipeline.setMaxRate(perSecond);
 }
 
 /// Puts every setting back to how a fresh install starts, keeping the language.
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_resetSettings(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_resetSettings(JNIEnv* /* env */, jclass /* clazz */) {
     g_settingsStore.update([](Settings& settings) { settings = settings.resetKeepingLanguage(); });
 }
 
@@ -372,7 +372,7 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_resetSettings(JNIEnv* /
  * @return false if the model could not be used
  */
 JNIEXPORT jboolean JNICALL
-Java_com_ollie_bench_NativeBridge_loadModelFiles(JNIEnv* env, jclass /* clazz */, jint format, jstring modelPath,
+Java_com_kae1en_bench_NativeBridge_loadModelFiles(JNIEnv* env, jclass /* clazz */, jint format, jstring modelPath,
                                               jstring weightsPath, jstring roles, jboolean endToEnd, jint inputSize) {
     std::lock_guard<std::mutex> lock(g_loadMutex);
     if (g_pipeline.isRunning()) {
@@ -409,7 +409,7 @@ Java_com_ollie_bench_NativeBridge_loadModelFiles(JNIEnv* env, jclass /* clazz */
  * and one with fixed shapes given another reads past its buffers. A TFLite model says its own size; give 0.
  * It uses a detector of its own, so it can run while the assist does; the one that finds targets is not touched.
  */
-JNIEXPORT jint JNICALL Java_com_ollie_bench_NativeBridge_readModelInputSize(JNIEnv* env, jclass /* clazz */, jint format,
+JNIEXPORT jint JNICALL Java_com_kae1en_bench_NativeBridge_readModelInputSize(JNIEnv* env, jclass /* clazz */, jint format,
                                                                           jstring modelPath, jstring weightsPath,
                                                                           jint inputSize) {
     bench::ModelFiles files;
@@ -426,7 +426,7 @@ JNIEXPORT jint JNICALL Java_com_ollie_bench_NativeBridge_readModelInputSize(JNIE
 }
 
 /** @brief Whether the player has chosen to find targets by a colour, which needs no model. */
-JNIEXPORT jboolean JNICALL Java_com_ollie_bench_NativeBridge_usesColourDetection(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT jboolean JNICALL Java_com_kae1en_bench_NativeBridge_usesColourDetection(JNIEnv* /* env */, jclass /* clazz */) {
     return g_settingsStore.get().detector == 1 ? JNI_TRUE : JNI_FALSE;
 }
 
@@ -441,7 +441,7 @@ JNIEXPORT jboolean JNICALL Java_com_ollie_bench_NativeBridge_usesColourDetection
  * @param panelHeight Panel height in pixels, likewise
  */
 JNIEXPORT void JNICALL
-Java_com_ollie_bench_NativeBridge_configureDisplay(JNIEnv* /* env */, jclass /* clazz */, jint displayWidth,
+Java_com_kae1en_bench_NativeBridge_configureDisplay(JNIEnv* /* env */, jclass /* clazz */, jint displayWidth,
                                                 jint displayHeight, jint captureWidth, jint captureHeight,
                                                 jint rotation, jint panelWidth, jint panelHeight) {
     bench::CaptureGeometry geometry;
@@ -464,7 +464,7 @@ Java_com_ollie_bench_NativeBridge_configureDisplay(JNIEnv* /* env */, jclass /* 
 }
 
 /** @brief Starts detection and, if the assist is switched on, the aim loop. */
-JNIEXPORT jboolean JNICALL Java_com_ollie_bench_NativeBridge_start(JNIEnv* env, jclass /* clazz */, jstring gpuTrialMark,
+JNIEXPORT jboolean JNICALL Java_com_kae1en_bench_NativeBridge_start(JNIEnv* env, jclass /* clazz */, jstring gpuTrialMark,
                                                                 jboolean mayTryGpu) {
     // The choice of what finds the targets is taken here: a colour needs no model, the model needs to be loaded.
     Settings settings = g_settingsStore.get();
@@ -493,12 +493,12 @@ JNIEXPORT jboolean JNICALL Java_com_ollie_bench_NativeBridge_start(JNIEnv* env, 
 // and the assist can be switched on without tapping the overlay menu.
 
 /** @brief Takes targets from the test scene (feedDetections) instead of the model. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_useSyntheticDetections(JNIEnv* /* env */, jclass /* clazz */, jboolean on) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_useSyntheticDetections(JNIEnv* /* env */, jclass /* clazz */, jboolean on) {
     g_pipeline.setSyntheticMode(on == JNI_TRUE);
 }
 
 /** @brief The test scene's true targets: x, y, width, height and score for each, in screen pixels, as of sceneNs. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_feedDetections(JNIEnv* env, jclass /* clazz */, jfloatArray boxes, jlong sceneNs) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_feedDetections(JNIEnv* env, jclass /* clazz */, jfloatArray boxes, jlong sceneNs) {
     const jsize length = env->GetArrayLength(boxes);
     const int count = std::min<int>(length / 5, bench::kMaxDetections);
     bench::Detection detections[bench::kMaxDetections];
@@ -518,41 +518,41 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_feedDetections(JNIEnv* en
  * @brief Drags the assist's finger along a fixed path and writes where it was told to be as CSV, to be
  * compared with how far the app under test saw its looking finger move.
  */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_runFingerScript(JNIEnv* env, jclass /* clazz */, jstring path) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_runFingerScript(JNIEnv* env, jclass /* clazz */, jstring path) {
     const std::string file = toStdString(env, path);
     std::thread([file] { RunFingerScript(file); }).detach();
 }
 
 /** @brief Has the next frame the detector's region is copied from written to a file as a PPM picture. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_dumpFrame(JNIEnv* env, jclass /* clazz */, jstring path) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_dumpFrame(JNIEnv* env, jclass /* clazz */, jstring path) {
     g_pipeline.requestFrameDump(toStdString(env, path));
 }
 
 /** @brief Writes a few frames, a moment apart, exactly as the detector region sees them. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_look(JNIEnv* env, jclass /* clazz */, jstring dir, jint count,
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_look(JNIEnv* env, jclass /* clazz */, jstring dir, jint count,
                                                          jint gapMs) {
     g_pipeline.lookAt(toStdString(env, dir), static_cast<int>(count),
                       static_cast<int64_t>(gapMs) * 1'000'000LL);
 }
 
 /** @brief Keeps the frames the model was shown, with the boxes the tracker confirmed, as training data for the next round. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_startHarvest(JNIEnv* env, jclass /* clazz */, jstring dir, jint limit) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_startHarvest(JNIEnv* env, jclass /* clazz */, jstring dir, jint limit) {
     g_pipeline.startHarvest(toStdString(env, dir), static_cast<int>(limit));
 }
 
 /** @brief Stops the harvest. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_stopHarvest(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_stopHarvest(JNIEnv* /* env */, jclass /* clazz */) {
     g_pipeline.stopHarvest();
 }
 
 /** @brief Starts keeping a row for every aim step and for every measured slide of the picture. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_startTrace(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_startTrace(JNIEnv* /* env */, jclass /* clazz */) {
     g_aimLoop.startTrace();
     g_pipeline.startMotionTrace();
 }
 
 /** @brief Writes what startTrace kept: the aim steps to one file and the measured slides to the other, as CSV. */
-JNIEXPORT jboolean JNICALL Java_com_ollie_bench_DebugHooks_writeTrace(JNIEnv* env, jclass /* clazz */, jstring aimPath,
+JNIEXPORT jboolean JNICALL Java_com_kae1en_bench_DebugHooks_writeTrace(JNIEnv* env, jclass /* clazz */, jstring aimPath,
                                                                    jstring motionPath) {
     const bool aim = g_aimLoop.writeTrace(toStdString(env, aimPath));
     const bool motion = g_pipeline.writeMotionTrace(toStdString(env, motionPath));
@@ -560,19 +560,19 @@ JNIEXPORT jboolean JNICALL Java_com_ollie_bench_DebugHooks_writeTrace(JNIEnv* en
 }
 
 /** @brief True once the assist knows the display is this size, which it learns a moment after the screen turns. */
-JNIEXPORT jboolean JNICALL Java_com_ollie_bench_DebugHooks_knowsDisplaySize(JNIEnv* /* env */, jclass /* clazz */, jint width, jint height) {
+JNIEXPORT jboolean JNICALL Java_com_kae1en_bench_DebugHooks_knowsDisplaySize(JNIEnv* /* env */, jclass /* clazz */, jint width, jint height) {
     const bench::CaptureGeometry geometry = g_pipeline.capture().geometry();
     return geometry.screenWidth == width && geometry.screenHeight == height ? JNI_TRUE : JNI_FALSE;
 }
 
 /** @brief Switches the aim assist on or off, as the overlay menu does. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_DebugHooks_enableAssist(JNIEnv* /* env */, jclass /* clazz */, jboolean on) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_DebugHooks_enableAssist(JNIEnv* /* env */, jclass /* clazz */, jboolean on) {
     g_settingsStore.update([on](Settings& settings) { settings.assistEnabled = on == JNI_TRUE; });
 }
 #endif  // BENCH_DEBUG_HOOKS
 
 /** @brief Stops the aim loop (the finger comes off and the touchscreen goes back), then detection. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_stop(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_stop(JNIEnv* /* env */, jclass /* clazz */) {
     g_aimLoop.stop();
     g_pipeline.stop();
 }
@@ -581,7 +581,7 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_stop(JNIEnv* /* env */,
  * @brief Releases the model. Every Start loads it again, so the one a run used would only hold memory while the game
  * runs. Waits for a load in progress, which a Stop during Start leaves running, so it is called off the main thread.
  */
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_unloadModel(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_unloadModel(JNIEnv* /* env */, jclass /* clazz */) {
     std::lock_guard<std::mutex> lock(g_loadMutex);
     if (g_pipeline.isRunning()) {
         LOGE("Cannot release the model while running");
@@ -591,12 +591,12 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_unloadModel(JNIEnv* /* 
     g_modelLoaded = false;
 }
 
-JNIEXPORT jboolean JNICALL Java_com_ollie_bench_NativeBridge_isRunning(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT jboolean JNICALL Java_com_kae1en_bench_NativeBridge_isRunning(JNIEnv* /* env */, jclass /* clazz */) {
     return g_pipeline.isRunning() ? JNI_TRUE : JNI_FALSE;
 }
 
 /** @brief Stops everything, closes the touch connection and saves the settings. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_shutdown(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_shutdown(JNIEnv* /* env */, jclass /* clazz */) {
     g_aimLoop.stop();
     g_pipeline.stop();
     g_touchLink.disconnect();
@@ -611,7 +611,7 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_shutdown(JNIEnv* /* env
  * @param hardwareBuffer AHardwareBuffer from ImageReader; only valid during this call
  */
 JNIEXPORT void JNICALL
-Java_com_ollie_bench_NativeBridge_onFrame(JNIEnv* env, jclass /* clazz */, jobject hardwareBuffer, jlong timestamp) {
+Java_com_kae1en_bench_NativeBridge_onFrame(JNIEnv* env, jclass /* clazz */, jobject hardwareBuffer, jlong timestamp) {
     if (!g_pipeline.isRunning() || !hardwareBuffer) {
         return;
     }
@@ -636,7 +636,7 @@ Java_com_ollie_bench_NativeBridge_onFrame(JNIEnv* env, jclass /* clazz */, jobje
  * @return 0 when connected, otherwise a touch::protocol::Reason saying why not
  */
 JNIEXPORT jint JNICALL
-Java_com_ollie_bench_NativeBridge_touchConnect(JNIEnv* env, jclass /* clazz */, jint port, jstring tokenHex) {
+Java_com_kae1en_bench_NativeBridge_touchConnect(JNIEnv* env, jclass /* clazz */, jint port, jstring tokenHex) {
     const std::string text = toStdString(env, tokenHex);
     char* end = nullptr;
     const unsigned long long value = std::strtoull(text.c_str(), &end, 16);
@@ -651,12 +651,12 @@ Java_com_ollie_bench_NativeBridge_touchConnect(JNIEnv* env, jclass /* clazz */, 
 }
 
 /** @brief The player's choice of route to the touchscreen: 0 automatic, 1 Shizuku, 2 root. */
-JNIEXPORT jint JNICALL Java_com_ollie_bench_NativeBridge_touchBackend(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT jint JNICALL Java_com_kae1en_bench_NativeBridge_touchBackend(JNIEnv* /* env */, jclass /* clazz */) {
     return static_cast<jint>(g_settingsStore.get().touchBackend);
 }
 
 /** @brief Lets the touch helper go; it gives the touchscreen back and stops. */
-JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_touchDisconnect(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT void JNICALL Java_com_kae1en_bench_NativeBridge_touchDisconnect(JNIEnv* /* env */, jclass /* clazz */) {
     g_touchLink.disconnect();
 }
 
@@ -664,7 +664,7 @@ JNIEXPORT void JNICALL Java_com_ollie_bench_NativeBridge_touchDisconnect(JNIEnv*
  * @brief What the touch helper last reported
  * @return state in the low byte (touch::protocol::State), reason in the next 16 bits; 1 << 24 is set while connected
  */
-JNIEXPORT jint JNICALL Java_com_ollie_bench_NativeBridge_touchStatus(JNIEnv* /* env */, jclass /* clazz */) {
+JNIEXPORT jint JNICALL Java_com_kae1en_bench_NativeBridge_touchStatus(JNIEnv* /* env */, jclass /* clazz */) {
     const int connected = g_touchLink.isConnected() ? 1 : 0;
     return (connected << 24) | (static_cast<int>(g_touchLink.reason()) << 8) | static_cast<int>(g_touchLink.state());
 }
@@ -683,7 +683,7 @@ static void callBridge(const char* method, const char* signature, bool hasArgume
         }
         attached = true;
     }
-    jclass bridge = env->FindClass("com/ollie/bench/NativeBridge");
+    jclass bridge = env->FindClass("com/kae1en/bench/NativeBridge");
     if (bridge) {
         jmethodID id = env->GetStaticMethodID(bridge, method, signature);
         if (id) {

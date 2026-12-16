@@ -170,7 +170,7 @@ A rebuilt app with a model store and updates from inside the app. The APK no lon
 - Two outlines for the fields of view: a blue square for the area the detector looks at and a red circle for how far the assist reaches. They are drawn while you play, each with a switch in the app and in the in-game menu, and always while the menu is open.
 - Detection eases off when the phone reports that it is getting hot: at most 30 detections a second when it is warm and 15 when it is hot, and full speed again once it has cooled down.
 - A launcher icon made of TV static, edge to edge in every layer, so it fills whatever shape the launcher cuts. Each build draws its own (`-Pbench.iconSeed` repeats one). The floating button is a bubble of the same static, drawn anew each time it appears.
-- A debug APK beside the release one on every release, `Bench-v<version>-debug.apk`. It installs as a separate app (`com.ollie.bench.debug`), is signed with the same key, and updates itself from the debug file of later releases.
+- A debug APK beside the release one on every release, `Bench-v<version>-debug.apk`. It installs as a separate app (`com.kae1en.bench.debug`), is signed with the same key, and updates itself from the debug file of later releases.
 - Labelling training frames with a model made for your game and exported to ONNX (`--teacher-onnx`). The model reads the frame in tiles at the pixel size it was trained on.
 - Tests for the tracker, the aim controller against a simulated game and a simulated person steering by hand, camera motion, the touch merger, the detector's decoding, the settings, the update logic and the model store.
 
@@ -181,7 +181,7 @@ A rebuilt app with a model store and updates from inside the app. The APK no lon
 - Streamer mode draws nothing over the game and makes the floating button invisible, and the menu is secure only while it is open. The old design blacked out the game in recordings.
 - The overlay draws in a `TextureView`.
 - The app carries no model. The release APK is 7.2 MB, down from 12.7 MB, and Bench General (9.2 MB) is downloaded from the store the first time.
-- Debug builds install beside the release build as `com.ollie.bench.debug`.
+- Debug builds install beside the release build as `com.kae1en.bench.debug`.
 - The release workflow builds both APKs, signs them with the upload key and checks them before it publishes: that the signatures verify, that both use the key of the previous release, that each has the right package and version, and that neither carries a model.
 - The training pipeline writes `model.param`, `model.bin` and `model.json` to `training/outputs/export/` and no longer writes into the app's assets.
 - The documentation is rewritten to match.
@@ -228,7 +228,7 @@ Release signing fix, correct in-app version reporting, and a 61% smaller APK.
 - Local release builds without a configured keystore still fall back to the debug key for convenience, but now warn that the APK must not be distributed; the same fallback is a hard error when `CI` is set.
 
 ### Upgrade note
-- Because earlier APKs were signed with throwaway keys, this release cannot be installed over an existing Bench build. Uninstall the old version first (`adb uninstall com.ollie.bench`, or long-press the app icon → Uninstall). Subsequent releases will upgrade in place.
+- Because earlier APKs were signed with throwaway keys, this release cannot be installed over an existing Bench build. Uninstall the old version first (`adb uninstall com.kae1en.bench`, or long-press the app icon → Uninstall). Subsequent releases will upgrade in place.
 
 ---
 

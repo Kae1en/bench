@@ -139,7 +139,7 @@ The tracker is shared by the pipeline thread, the aim loop and the overlay, and 
 
 | To change | Look at |
 |-----------|---------|
-| The screens | `app/src/main/java/com/ollie/bench/ui/` (rows that sit closer and a bar that slides away in a short window: `ui/components/Screen.kt`, `TopBarSlide.kt`) |
+| The screens | `app/src/main/java/com/kae1en/bench/ui/` (rows that sit closer and a bar that slides away in a short window: `ui/components/Screen.kt`, `TopBarSlide.kt`) |
 | The start flow and permission dialogs | `MainActivity.kt` |
 | What runs while the assist is on | `AssistService.kt` |
 | Screen capture | `CaptureSession.kt`, `capture/roi_capture.*` |

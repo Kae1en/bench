@@ -5,7 +5,7 @@
     <application android:usesCleartextTraffic="true">
         <!-- A stand-in game for testing the aim assist. Debug builds only; see PlaygroundActivity. -->
         <activity
-            android:name="com.ollie.bench.playground.PlaygroundActivity"
+            android:name="com.kae1en.bench.playground.PlaygroundActivity"
             android:exported="true"
             android:label="Playground"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
@@ -14,16 +14,16 @@
 
         <!-- Debug builds only: shell-driven switch for the aim assist and its trace. -->
         <receiver
-            android:name="com.ollie.bench.BenchControl"
+            android:name="com.kae1en.bench.BenchControl"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.ollie.bench.ctl.ASSIST" />
-                <action android:name="com.ollie.bench.ctl.TRACE" />
-                <action android:name="com.ollie.bench.ctl.DUMP" />
-                <action android:name="com.ollie.bench.ctl.HARVEST" />
-                <action android:name="com.ollie.bench.ctl.LOOK" />
-                <action android:name="com.ollie.bench.ctl.SYNTHETIC" />
-                <action android:name="com.ollie.bench.ctl.SELFTEST" />
+                <action android:name="com.kae1en.bench.ctl.ASSIST" />
+                <action android:name="com.kae1en.bench.ctl.TRACE" />
+                <action android:name="com.kae1en.bench.ctl.DUMP" />
+                <action android:name="com.kae1en.bench.ctl.HARVEST" />
+                <action android:name="com.kae1en.bench.ctl.LOOK" />
+                <action android:name="com.kae1en.bench.ctl.SYNTHETIC" />
+                <action android:name="com.kae1en.bench.ctl.SELFTEST" />
             </intent-filter>
         </receiver>
     </application>

@@ -122,7 +122,7 @@ std::string format(const char* fmt, ...) {
 }  // namespace
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_ollie_bench_NativeBridge_evaluateFrames(JNIEnv* env, jclass, jint formatCode, jstring modelPath,
+Java_com_kae1en_bench_NativeBridge_evaluateFrames(JNIEnv* env, jclass, jint formatCode, jstring modelPath,
                                               jstring weightsPath, jstring roles, jboolean endToEnd,
                                               jint inputSize, jstring imagesDir, jstring labelsDir,
                                               jfloat confidence, jstring resumePath) {
