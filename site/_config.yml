@@ -1,0 +1,17 @@
+title: Bench
+url: "https://kae1en.github.io"
+baseurl: "/bench"
+
+# GitHub Pages safe mode settings
+safe: true
+markdown: kramdown
+highlighter: rouge
+permalink: pretty
+
+enforce_ssl: kae1en.github.io
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules

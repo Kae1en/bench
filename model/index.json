@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "id": "bench-first-person",
+      "title": "Bench First Person",
+      "description": "Finds players in first-person shooters on Android.",
+      "author": "Bench",
+      "version": 1,
+      "param": {
+        "path": "bench-first-person/model.param",
+        "size": 26381,
+        "sha256": "fcd5aa28c45e87c19f7187abfa44670c775432c6df52b3adc74d7f1e31190b08"
+      },
+      "bin": {
+        "path": "bench-first-person/model.bin",
+        "size": 9577420,
+        "sha256": "1fea18d711f30bfc7bf95a7c472df7c9834b0124852ecbe9338ae2e30ec6aac7"
+      },
+      "profile": {
+        "path": "bench-first-person/model.json",
+        "size": 203,
+        "sha256": "6168096effeb2931fc96a9c74570c77e9e192df4ea09542c647df3c36bf35062"
+      }
+    },
+    {
+      "id": "bench-general",
+      "title": "Bench General",
+      "description": "Finds players in Android and PC shooters, first and third person, and leaves out your own character.",
+      "author": "Bench",
+      "version": 2,
+      "param": {
+        "path": "bench-general/model.param",
+        "size": 26381,
+        "sha256": "fcd5aa28c45e87c19f7187abfa44670c775432c6df52b3adc74d7f1e31190b08"
+      },
+      "bin": {
+        "path": "bench-general/model.bin",
+        "size": 9577420,
+        "sha256": "535a497c27e72c3ae7a02c703a415e22b6e2a3d555bf5225af398f3c5797d1fd"
+      },
+      "profile": {
+        "path": "bench-general/model.json",
+        "size": 248,
+        "sha256": "d8ac8f3957d31bd21614e0a94b712f83071e512f54336871848cfb568317d0bd"
+      }
+    },
+    {
+      "id": "bench-third-person",
+      "title": "Bench Third Person",
+      "description": "Finds players in third-person shooters on Android, and leaves out your own character.",
+      "author": "Bench",
+      "version": 1,
+      "param": {
+        "path": "bench-third-person/model.param",
+        "size": 26381,
+        "sha256": "fcd5aa28c45e87c19f7187abfa44670c775432c6df52b3adc74d7f1e31190b08"
+      },
+      "bin": {
+        "path": "bench-third-person/model.bin",
+        "size": 9577420,
+        "sha256": "e83111496f981240c1224de63c6aed6168f9a574c34f0379ad15c34738ad4cc5"
+      },
+      "profile": {
+        "path": "bench-third-person/model.json",
+        "size": 238,
+        "sha256": "6e68bda1c25d53ad006faeb552e0a91b4c56fdc3c7f9b2a0dcb287cf0b1151ac"
+      }
+    }
+  ]
+}

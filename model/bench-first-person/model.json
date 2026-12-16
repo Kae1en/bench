@@ -1,0 +1,8 @@
+{
+  "title": "Bench First Person",
+  "description": "Finds players in first-person shooters on Android.",
+  "author": "Bench",
+  "version": 1,
+  "roles": ["body", "head", "ignore"],
+  "inputSize": 256
+}
