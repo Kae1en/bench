@@ -63,7 +63,7 @@ fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
                 onCheckedChange = null,   // the row handles the tap, so the switch is only drawn
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
-                    checkedTrackColor = palette.success,
+                    checkedTrackColor = palette.accent,
                     checkedBorderColor = Color.Transparent,
                     uncheckedThumbColor = Color.White,
                     uncheckedTrackColor = palette.raised,
@@ -177,11 +177,10 @@ fun SegmentedRow(title: String, options: List<String>, selected: Int, onSelect: 
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val palette = AppTheme.palette
-    val selectedColor = if (palette.isDark) Color(0xFF636366) else Color.White
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(palette.raised)
             .padding(2.dp),
     ) {
@@ -191,8 +190,8 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = Space.xl + Space.xs)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (isSelected) selectedColor else Color.Transparent)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (isSelected) palette.accent else Color.Transparent)
                     .clickable(role = Role.RadioButton) { onSelect(index) }
                     .semantics { this.selected = isSelected },
                 contentAlignment = Alignment.Center,
@@ -200,7 +199,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleSmall,
-                    color = palette.text,
+                    color = if (isSelected) palette.onAccent else palette.text,
                     modifier = Modifier.padding(horizontal = Space.s),
                 )
             }

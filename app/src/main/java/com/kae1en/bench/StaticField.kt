@@ -7,7 +7,7 @@ import java.util.Random
  *
  * Every grain is independent of the others and any level is as likely as any other, so no part of
  * the field is darker, lighter or more regular than another, and nothing in it has a shape. The
- * launcher icon is made the same way at build time (see app/static-icon.gradle).
+ * launcher icon art is a fixed drawable in res/drawable-nodpi (ic_launcher_foreground.png).
  */
 internal fun staticLevels(random: Random, count: Int): IntArray = IntArray(count) { random.nextInt(LEVELS) }
 

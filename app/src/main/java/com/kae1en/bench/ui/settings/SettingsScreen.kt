@@ -73,6 +73,7 @@ private val Notices = listOf(
     "AndroidX, Jetpack Compose, Material icons" to "Apache 2.0, Google",
     "Kotlin coroutines" to "Apache 2.0, JetBrains",
     "Geist" to "SIL Open Font License 1.1, Vercel",
+    "Chakra Petch" to "SIL Open Font License 1.1, Cadson Demak",
     "Noto Sans SC" to "SIL Open Font License 1.1, Google",
     "Octicons" to "MIT, GitHub",
     "YOLO26" to "AGPL-3.0, Ultralytics",

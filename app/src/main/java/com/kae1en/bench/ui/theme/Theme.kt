@@ -26,16 +26,16 @@ enum class ThemeMode { SYSTEM, DARK, LIGHT }
  * dark theme and a deeper form for the light theme, so text and marks on it stay readable in both.
  */
 enum class Accent(@StringRes val label: Int, val dark: Color, val light: Color) {
-    BLUE(R.string.color_blue, Color(0xFF0A84FF), Color(0xFF007AFF)),
-    INDIGO(R.string.color_indigo, Color(0xFF5E5CE6), Color(0xFF5856D6)),
-    PURPLE(R.string.color_purple, Color(0xFFBF5AF2), Color(0xFF8944AB)),
-    PINK(R.string.color_pink, Color(0xFFFF375F), Color(0xFFD30F45)),
-    RED(R.string.color_red, Color(0xFFFF453A), Color(0xFFD70015)),
-    ORANGE(R.string.color_orange, Color(0xFFFF9F0A), Color(0xFFC93400)),
-    YELLOW(R.string.color_yellow, Color(0xFFFFD60A), Color(0xFF8A6A00)),
-    GREEN(R.string.color_green, Color(0xFF30D158), Color(0xFF248A3D)),
-    CYAN(R.string.color_cyan, Color(0xFF64D2FF), Color(0xFF0071A4)),
-    GRAPHITE(R.string.color_graphite, Color(0xFF98989D), Color(0xFF636366)),
+    BLUE(R.string.color_blue, Color(0xFF19C8FF), Color(0xFF0079C2)),
+    INDIGO(R.string.color_indigo, Color(0xFF7C6CFF), Color(0xFF4A3FC9)),
+    PURPLE(R.string.color_purple, Color(0xFFC26BFF), Color(0xFF8E3ABF)),
+    PINK(R.string.color_pink, Color(0xFFFF3D8B), Color(0xFFC91363)),
+    RED(R.string.color_red, Color(0xFFFF3B4E), Color(0xFFC9102B)),
+    ORANGE(R.string.color_orange, Color(0xFFFF9A3D), Color(0xFFC05A00)),
+    YELLOW(R.string.color_yellow, Color(0xFFFFD84A), Color(0xFF8A6A00)),
+    GREEN(R.string.color_green, Color(0xFF3DF28A), Color(0xFF16873F)),
+    CYAN(R.string.color_cyan, Color(0xFF2EE6E6), Color(0xFF007C82)),
+    GRAPHITE(R.string.color_graphite, Color(0xFFA7B4CC), Color(0xFF5F6C82)),
 }
 
 /** Black on a light color and white on a dark one, whichever reads better. */
@@ -47,12 +47,14 @@ private fun contentOn(color: Color): Color = if (color.luminance() > 0.4f) Color
  */
 data class Palette(
     val background: Color,
+    val backgroundAlt: Color,
     val surface: Color,
     val raised: Color,
     val separator: Color,
     val text: Color,
     val textDim: Color,
     val accent: Color,
+    val accentAlt: Color,
     val onAccent: Color,
     val danger: Color,
     val success: Color,
@@ -62,31 +64,35 @@ data class Palette(
 
 private fun paletteFor(accent: Accent, dark: Boolean): Palette = if (dark) {
     Palette(
-        background = Color(0xFF000000),
-        surface = Color(0xFF1C1C1E),
-        raised = Color(0xFF2C2C2E),
-        separator = Color(0xFF38383A),
-        text = Color(0xFFFFFFFF),
-        textDim = Color(0xFF8E8E93),
+        background = Color(0xFF060913),
+        backgroundAlt = Color(0xFF100A26),
+        surface = Color(0xFF0F172B),
+        raised = Color(0xFF1A2742),
+        separator = Color(0xFF253556),
+        text = Color(0xFFF2F7FF),
+        textDim = Color(0xFF8DA2C6),
         accent = accent.dark,
+        accentAlt = Color(0xFFFF3D8B),
         onAccent = contentOn(accent.dark),
-        danger = Color(0xFFFF453A),
-        success = Color(0xFF30D158),
-        warning = Color(0xFFFFD60A),
+        danger = Color(0xFFFF3B5C),
+        success = Color(0xFF2BF59A),
+        warning = Color(0xFFFFD84A),
         isDark = true,
     )
 } else {
     Palette(
-        background = Color(0xFFF2F2F7),
+        background = Color(0xFFF2F5FC),
+        backgroundAlt = Color(0xFFE8ECFA),
         surface = Color(0xFFFFFFFF),
-        raised = Color(0xFFE9E9EF),
-        separator = Color(0xFFD1D1D6),
-        text = Color(0xFF000000),
-        textDim = Color(0xFF6C6C70),
+        raised = Color(0xFFE6EBF7),
+        separator = Color(0xFFCFD8EC),
+        text = Color(0xFF070D1C),
+        textDim = Color(0xFF586A8C),
         accent = accent.light,
+        accentAlt = Color(0xFFD1146A),
         onAccent = contentOn(accent.light),
-        danger = Color(0xFFFF3B30),
-        success = Color(0xFF248A3D),
+        danger = Color(0xFFD91E38),
+        success = Color(0xFF12894A),
         warning = Color(0xFFB25000),
         isDark = false,
     )
@@ -121,7 +127,8 @@ private fun materialColors(p: Palette): ColorScheme {
     return base.copy(
         primary = p.accent,
         onPrimary = p.onAccent,
-        secondary = p.accent,
+        secondary = p.accentAlt,
+        onSecondary = contentOn(p.accentAlt),
         background = p.background,
         onBackground = p.text,
         surface = p.surface,
@@ -139,14 +146,14 @@ private fun materialColors(p: Palette): ColorScheme {
 }
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(13.dp),
-    medium = RoundedCornerShape(21.dp),
-    large = RoundedCornerShape(34.dp),
-    extraLarge = RoundedCornerShape(55.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
-/** Applies the app's look: colors from the chosen mode and accent, Geist type, soft corners. */
+/** Applies the app's look: neon esports colors from the chosen mode and accent, Chakra Petch titles, sharp corners. */
 @Composable
 fun BenchTheme(mode: ThemeMode, accent: Accent, content: @Composable () -> Unit) {
     val dark = when (mode) {

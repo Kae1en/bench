@@ -1,6 +1,8 @@
 package com.kae1en.bench.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,11 +77,13 @@ fun Group(
                 modifier = Modifier.padding(start = Space.l, bottom = Space.s),
             )
         }
+        val shape = MaterialTheme.shapes.medium
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(AppTheme.palette.surface),
+                .clip(shape)
+                .background(AppTheme.palette.surface)
+                .border(BorderStroke(1.dp, AppTheme.palette.separator.copy(alpha = 0.7f)), shape),
         ) {
             rows.forEachIndexed { index, row ->
                 row()

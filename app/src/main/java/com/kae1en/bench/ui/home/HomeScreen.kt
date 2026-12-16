@@ -1,6 +1,7 @@
 package com.kae1en.bench.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -125,7 +128,18 @@ fun HomeScreen(
     onUpdate: () -> Unit,
 ) {
     val status = statusFor(snapshot)
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(AppTheme.palette.background)) {
+    val palette = AppTheme.palette
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(palette.background, palette.backgroundAlt)))
+            .background(
+                Brush.radialGradient(
+                    listOf(palette.accent.copy(alpha = if (palette.isDark) 0.16f else 0.08f), Color.Transparent),
+                    radius = 900f,
+                ),
+            ),
+    ) {
         val sideBySide = maxWidth > maxHeight && maxWidth >= 600.dp
         val list: @Composable () -> Unit = {
             HomeList(snapshot, modelName, detectsByColour, touchAccess, updateStatus, onOpenModels, onOpenSettings, onTouchAccess, onOpenProject, onUpdate)
@@ -200,16 +214,18 @@ private fun PowerButton(phase: AssistState.Phase, onStart: () -> Unit, onStop: (
     val starting = phase == AssistState.Phase.STARTING
     val idle = phase == AssistState.Phase.IDLE
     val fill = when (phase) {
-        AssistState.Phase.IDLE -> palette.accent
-        AssistState.Phase.RUNNING -> palette.success
-        else -> palette.surface
+        AssistState.Phase.IDLE -> Brush.linearGradient(listOf(palette.accent, palette.accentAlt))
+        AssistState.Phase.RUNNING -> Brush.linearGradient(listOf(palette.success, Color(0xFF0B8F63)))
+        else -> SolidColor(palette.surface)
     }
+    val ring = Brush.sweepGradient(listOf(palette.accent, palette.accentAlt, palette.accent))
     val label = stringResource(if (idle) R.string.action_start else R.string.action_stop)
     Box(
         modifier = Modifier
             .size(PowerSize)
             .clip(CircleShape)
             .background(fill)
+            .border(2.dp, ring, CircleShape)
             .clickable(enabled = phase != AssistState.Phase.STOPPING, role = Role.Button) {
                 if (idle) onStart() else onStop()
             }

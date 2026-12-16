@@ -11,7 +11,6 @@ def benchVersionName = providers.gradleProperty('bench.versionName').getOrElse('
 def benchVersionCode = providers.gradleProperty('bench.versionCode').getOrElse('1').toInteger()
 
 // The launcher icon is made at build time.
-apply from: 'static-icon.gradle'
 
 // ---------------------------------------------------------------------------
 // Release signing.

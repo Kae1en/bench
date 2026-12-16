@@ -115,10 +115,11 @@ fun ScreenScaffold(
     // One for each kind of window, so a bar half hidden in a short window is not brought along to a tall one and back.
     val slide = remember(tight) { TopBarSlide(canHide = { gridState.canScrollForward }) }
 
+    val palette = AppTheme.palette
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AppTheme.palette.background)
+            .background(Brush.verticalGradient(listOf(palette.background, palette.backgroundAlt)))
             .then(if (tight) Modifier.nestedScroll(slide.connection) else Modifier),
     ) {
         TopBar(
@@ -216,7 +217,7 @@ private fun TopBar(
 /** A soft fade at the bottom edge of the box it is placed in, so the navigation bar's icons stay readable over scrolling content. */
 @Composable
 private fun BoxScope.NavigationBarScrim() {
-    val color = AppTheme.palette.background
+    val color = AppTheme.palette.backgroundAlt
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     Box(
         modifier = Modifier
